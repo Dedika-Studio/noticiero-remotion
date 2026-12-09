@@ -1,9 +1,16 @@
 name: Render noticiero
 
 # Se dispara a mano (workflow_dispatch). Renderiza el largo horizontal y el
-# largo vertical del proyecto del día que está en main.
+# largo vertical del proyecto del día que está en main, en 2K.
 # Uso: gh workflow run render.yml -f fecha=YYYY-MM-DD
 # El proyecto del día (src/data.ts + public/) se sube a main antes de dispararlo.
+# NOTA (9 dic 2026): para 2K NATIVO usar --scale=1.3333333333333333 (16
+# treses, el 4/3 completo en doble precisión): 1920x1080 -> 2560x1440 y
+# 1080x1920 -> 1440x2560, ambos enteros exactos (verificado en node).
+# NO usar --scale=1.3333333333 (10 treses): deja el alto en 1439.999999999964
+# y Remotion exige píxeles enteros, así que el render se cae (corrida #1).
+# Tampoco subir con ffmpeg desde 1080p: eso es 1080 estirado, no 2K real,
+# y se ve más suave. El 2K de verdad es renderizar nativo con la escala completa.
 
 on:
   workflow_dispatch:
@@ -27,11 +34,11 @@ jobs:
       - run: npm ci
       - run: npx remotion browser ensure
 
-      - name: Render largo horizontal (2K)
-        run: npx remotion render Noticiero out/noticiero-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333
+      - name: Render largo horizontal (2K nativo)
+        run: npx remotion render Noticiero out/noticiero-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333333333
 
-      - name: Render largo vertical (2K)
-        run: npx remotion render NoticieroVertical out/noticiero-vertical-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333
+      - name: Render largo vertical (2K nativo)
+        run: npx remotion render NoticieroVertical out/noticiero-vertical-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333333333
 
       - uses: actions/upload-artifact@v4
         with:
