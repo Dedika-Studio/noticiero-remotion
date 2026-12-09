@@ -1,0 +1,44 @@
+name: Render noticiero
+
+# Se dispara a mano (workflow_dispatch). Renderiza el largo horizontal y el
+# largo vertical del proyecto del día que está en main.
+# Uso: gh workflow run render.yml -f fecha=YYYY-MM-DD
+# El proyecto del día (src/data.ts + public/) se sube a main antes de dispararlo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: 'Fecha del proyecto (YYYY-MM-DD)'
+        required: true
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+      - run: npx remotion browser ensure
+
+      - name: Render largo horizontal (2K)
+        run: npx remotion render Noticiero out/noticiero-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333
+
+      - name: Render largo vertical (2K)
+        run: npx remotion render NoticieroVertical out/noticiero-vertical-${{ inputs.fecha }}.mp4 --concurrency=1 --scale=1.3333333333
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-largo-horizontal
+          path: out/noticiero-${{ inputs.fecha }}.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-largo-vertical
+          path: out/noticiero-vertical-${{ inputs.fecha }}.mp4
