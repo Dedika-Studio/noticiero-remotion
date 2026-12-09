@@ -1,0 +1,5 @@
+node_modules/
+out/
+tmp/
+.DS_Store
+# OJO: no ignorar *.mp4 — los clips de public/clips/ van al repo para el render.
